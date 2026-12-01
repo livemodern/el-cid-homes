@@ -18,7 +18,7 @@ const INDEXABLE = process.env.SITE_INDEXABLE === 'true';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'El Cid Homes For Sale | Historic West Palm Beach Real Estate',
+  title: 'El Cid Historic Neighborhood in West Palm Beach',
   description: 'El Cid homes for sale and rent in West Palm Beach. Historic Mediterranean Revival and Spanish-style homes on tree-lined streets along the Intracoastal, directly across from Palm Beach and minutes from downtown. Presented by Modern Living Group at Compass.',
   keywords: [
     'El Cid homes for sale',
