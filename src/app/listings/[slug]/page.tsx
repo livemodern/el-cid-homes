@@ -113,15 +113,16 @@ export async function generateMetadata({ params }: { params: any }): Promise<Met
   const desc = (l.description || `${l.beds ?? ''} bed ${l.baths ?? ''} bath residence at ${bld}, ${l.city}, FL.`)
     .replace(/\s+/g, ' ').slice(0, 180)
   const canonicalSlug = slugifyListing(l as any)
-  // Share preview = 1200x630 JPEG crop. imgOpt(…, 1200) returns the static
-  // /img/ WebP variant, and iMessage and other link previews don't show WebP,
-  // so listing links texted since the Sep image-cost work had no photo
-  // (Patrick 2026-10-21). A photo not yet on R2 keeps imgOpt's raw path.
-  // height=630 is the WAF's one allowed /cdn-cgi/image shape.
+  // Share preview = the RAW R2 original (a real JPEG), never a /cdn-cgi/image
+  // crop. The Oct 21 crop put a billable Cloudflare transform URL on every
+  // listing page; each crawler fetch of an og:image minted a unique transform
+  // (~20/day became 2,000+/day, Patrick's 2026-12-08 alerts). Raw is a JPEG
+  // every link preview reads and costs nothing. DO NOT put a /cdn-cgi crop
+  // back on a per-listing page.
   const firstPhoto = l.image_urls?.[0]
-  const r2Path = firstPhoto?.match(/^https:\/\/images\.mlrecloud\.com\/(?:img\/\d+\/)?((?!cdn-cgi\/).+)$/)?.[1]
+  const r2Path = firstPhoto?.match(/^https:\/\/images\.mlrecloud\.com\/(?:img\/\d+\/)?((?!cdn-cgi\/).+\.(?:jpe?g|png))$/i)?.[1]
   const ogImage = r2Path
-    ? { url: `https://images.mlrecloud.com/cdn-cgi/image/width=1200,height=630,fit=cover,quality=82,format=jpeg/${r2Path}`, width: 1200, height: 630, alt: title }
+    ? { url: `https://images.mlrecloud.com/${r2Path}`, alt: title }
     : firstPhoto ? imgOpt(firstPhoto, 1200) : undefined
   // Drop off-market listings from the index so they stop competing with live
   // inventory in search results. follow stays true — the similar-listings
